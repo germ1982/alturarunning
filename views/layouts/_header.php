@@ -23,7 +23,8 @@ $items = [
         'label' => 'Eventos',
         'url' => ['/evento/listado'],
     ],
-    [
+    // Los visitantes solo ven "Alumnos" si se hicieron públicos en Configuración.
+    $g && !\app\helpers\ConfiguracionHelper::alumnosPublicos() ? '' : [
         'label' => 'Alumnos',
         'url' => ['/alumno/listado'],
     ],

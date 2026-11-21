@@ -15,6 +15,7 @@ class ConstantesGlobales extends Component
     const TIPO_TEMA_SITIO = 7;
     const TIPO_DESTACADO = 8;
     const TIPO_LUGAR_ENTRENAMIENTO = 9;
+    const TIPO_ALUMNOS_PUBLICOS = 10; // '1' = los alumnos se ven sin iniciar sesión
 
     const DOMINGO = 1;
     const LUNES = 2;

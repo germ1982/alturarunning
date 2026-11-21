@@ -2,6 +2,7 @@
 
 namespace app\controllers;
 
+use app\helpers\ConfiguracionHelper;
 use app\helpers\ImagenHelper;
 use app\helpers\UserHelper;
 use app\models\Calendario;
@@ -18,6 +19,7 @@ use yii\filters\VerbFilter;
 use yii\helpers\FileHelper;
 use yii\validators\ImageValidator;
 use yii\web\Controller;
+use yii\web\ForbiddenHttpException;
 use yii\web\NotFoundHttpException;
 use yii\web\UploadedFile;
 
@@ -102,6 +104,11 @@ class ContenidoController extends Controller
             $secciones[] = [$lista['titulo'], $lista['ayuda'], 'bi-list-ul', ['lista', 'tipo' => $tipo], $contar($tipo) . ' cargados'];
         }
 
+        // Quién puede ver a los alumnos: lo decide solo un administrador.
+        if (UserHelper::puede('configuracion')) {
+            $secciones[] = ['Visibilidad de alumnos', 'Si los alumnos se ven sin iniciar sesión.', 'bi-eye', ['visibilidad'], ConfiguracionHelper::alumnosPublicos() ? 'Públicos' : 'Solo con sesión'];
+        }
+
         // Catálogos que pertenecen a la gestión de alumnos.
         if (UserHelper::puede('alumnos')) {
             $secciones[] = ['Cuotas', 'Meses, tipos y montos.', 'bi-cash-coin', ['cuota/index'], Cuota::find()->count() . ' cuotas'];
@@ -110,6 +117,36 @@ class ContenidoController extends Controller
         }
 
         return $this->render('index', ['secciones' => $secciones]);
+    }
+
+    /* --------------------------------------------- Visibilidad de alumnos */
+
+    public function actionVisibilidad()
+    {
+        if (!UserHelper::puede('configuracion')) {
+            throw new ForbiddenHttpException('Solo un administrador puede cambiar quién ve a los alumnos.');
+        }
+
+        if ($this->request->isPost) {
+            $antes = ConfiguracionHelper::alumnosPublicos();
+            $ahora = $this->request->post('alumnos_publicos') === '1';
+
+            if ($antes !== $ahora) {
+                ConfiguracionHelper::guardarAlumnosPublicos($ahora);
+                SistemaLog::registrar(
+                    SistemaLog::MODULO_DATOS,
+                    SistemaLog::ACCION_UPDATE,
+                    null,
+                    $ahora ? 'Los alumnos ahora se ven sin iniciar sesión' : 'Los alumnos ahora solo se ven con sesión iniciada'
+                );
+            }
+
+            Yii::$app->session->setFlash('success', $ahora ? 'Los alumnos ahora son públicos.' : 'Los alumnos ahora solo se ven con sesión iniciada.');
+
+            return $this->redirect(['index']);
+        }
+
+        return $this->render('visibilidad', ['alumnosPublicos' => ConfiguracionHelper::alumnosPublicos()]);
     }
 
     /* ---------------------------------------------------------------- Banner */
