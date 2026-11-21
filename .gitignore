@@ -49,3 +49,8 @@ vendor.zip
 
 # Imágenes de los destacados del home
 /web/images/sistema/destacados
+
+# Deploy: datos del sitio (contraseñas) y estado, solo en esta PC
+/deploy/sitios.ini
+/deploy/estado/
+/deploy/*.zip

@@ -2,6 +2,7 @@
 
 namespace app\controllers;
 
+use app\helpers\ConfiguracionHelper;
 use app\helpers\UserHelper;
 use app\models\Alumno;
 use app\models\AlumnoForm;
@@ -27,9 +28,16 @@ class AlumnoController extends Controller
         return [
             'access' => [
                 'class' => AccessControl::class,
-                'only' => ['index', 'create', 'update', 'delete'],
+                'only' => ['index', 'create', 'update', 'delete', 'listado', 'ver'],
                 'rules' => [
+                    // Tarjetas y fichas: con sesión iniciada, o para todos si se hicieron públicas en Configuración.
                     [
+                        'actions' => ['listado', 'ver'],
+                        'allow' => true,
+                        'matchCallback' => static fn () => !Yii::$app->user->isGuest || ConfiguracionHelper::alumnosPublicos(),
+                    ],
+                    [
+                        'actions' => ['index', 'create', 'update', 'delete'],
                         'allow' => true,
                         'matchCallback' => static fn () => UserHelper::puede('alumnos'),
                     ],

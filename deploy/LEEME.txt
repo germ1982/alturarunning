@@ -1,0 +1,75 @@
+==========================================================================
+ CÓMO PUBLICAR ALTURA RUNNING (InfinityFree u otro hosting con FTP)
+==========================================================================
+
+Esta carpeta (deploy/) queda SOLO EN TU PC. Nunca se sube al sitio.
+
+  publicar.php          el script que publica
+  sitios.ini            los datos del sitio (FTP y base). Tiene contraseñas:
+                        NO va al repositorio (.gitignore)
+  sitios.example.ini    plantilla para armar sitios.ini
+  estado/<sitio>.json   lo que el script anota como ya subido
+
+Los comandos se corren desde la carpeta del proyecto. Si PowerShell no
+reconoce "php", usá la ruta completa: C:\xampp\php\php.exe
+
+
+--------------------------------------------------------------------------
+ 1. LA PRIMERA VEZ
+--------------------------------------------------------------------------
+
+1. Copiá deploy/sitios.example.ini como deploy/sitios.ini y completalo con
+   los datos de "Account Details" del panel de InfinityFree: FTP Hostname,
+   FTP Username, la contraseña y la carpeta del sitio.
+
+2. Mirá qué va a hacer, sin tocar nada:
+
+     php deploy/publicar.php --simular
+
+3. Publicá:
+
+     php deploy/publicar.php
+
+   La primera vez sube todos los archivos del proyecto (sin vendor/, que
+   el servidor ya tiene) y borra los que ya no se usan. Tarda unos minutos;
+   si se corta, volvé a correrlo y sigue desde donde quedó.
+
+   Alternativa más rápida: "php deploy/publicar.php --zip", subís el zip
+   con el administrador de archivos, lo descomprimís en la carpeta del
+   sitio, y después "php deploy/publicar.php altura --ya-subido".
+
+
+--------------------------------------------------------------------------
+ 2. CADA VEZ QUE HAYA CAMBIOS
+--------------------------------------------------------------------------
+
+     php deploy/publicar.php
+
+Sube solo lo que cambió y borra lo que se eliminó del proyecto.
+
+
+--------------------------------------------------------------------------
+ 3. LA BASE DE DATOS
+--------------------------------------------------------------------------
+
+Al terminar, el script intenta aplicar las migraciones pendientes. En
+InfinityFree normalmente no puede (el hosting frena a los programas) y
+muestra un link como este:
+
+     https://alturarunning.rf.gd/web/index.php?r=mantenimiento/index&clave=...
+
+Abrilo en el navegador y tocá "Aplicar actualizaciones". La clave se guarda
+en el .env del sitio: sin ella la página responde "no encontrado".
+
+
+--------------------------------------------------------------------------
+ QUÉ NO TOCA NUNCA
+--------------------------------------------------------------------------
+
+- El .env del sitio (solo le agrega MANTENIMIENTO_CLAVE si le falta).
+- Las fotos y documentos cargados desde el sitio: web/images/eventos,
+  web/images/personas, banner, destacados, Acerca de y archivos/.
+- runtime/ y web/assets/.
+
+Opciones: --simular, --todo (vuelve a subir todo), --con-vendor (incluye
+vendor/, solo si cambiaron las dependencias), --zip, --ya-subido.

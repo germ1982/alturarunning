@@ -19,6 +19,7 @@ class UserHelper
         'profesores' => [self::ROL_ADMIN],
         'auditorias' => [self::ROL_ADMIN],
         'aspecto' => [self::ROL_ADMIN],
+        'configuracion' => [self::ROL_ADMIN],
     ];
 
     public static function esAdmin(): bool
